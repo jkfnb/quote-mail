@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>견적 메일 작성기 — 급식연구소</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f5f5f3; color: #1a1a1a; font-size: 14px; }
+.container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+.header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+.logo-dot { width: 10px; height: 10px; background: #3B6D11; border-radius: 50%; }
+.header h1 { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+.header span { font-size: 13px; color: #888; margin-left: 4px; }
+.wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.panel { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 1.25rem; }
+.panel-title { font-size: 12px; font-weight: 600; color: #888; margin-bottom: 1rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.field { margin-bottom: 0.85rem; }
+.field label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; font-size: 14px; padding: 8px 10px;
+  border: 1px solid #e0e0e0; border-radius: 7px;
+  background: #fafafa; color: #1a1a1a;
+  outline: none; transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color: #3B6D11; background: #fff; }
+.meal-label { font-size: 13px; color: #555; margin-bottom: 6px; display: block; }
+.meal-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.meal-row input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: #3B6D11; flex-shrink: 0; }
+.meal-row span { font-size: 13px; color: #555; width: 30px; flex-shrink: 0; }
+.meal-row input[type="time"] { flex: 1; font-size: 14px; padding: 7px 10px; border: 1px solid #e0e0e0; border-radius: 7px; background: #fafafa; color: #1a1a1a; outline: none; }
+.meal-row input[type="time"]:disabled { opacity: 0.35; background: #f0f0f0; }
+.meal-row input[type="time"]:focus { border-color: #3B6D11; }
+.btn-gen {
+  width: 100%; padding: 11px; font-size: 14px; font-weight: 600;
+  background: #3B6D11; color: #fff; border: none;
+  border-radius: 8px; cursor: pointer; margin-top: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 0.15s;
+}
+.btn-gen:hover { background: #27500A; }
+.row-label { font-size: 12px; font-weight: 600; color: #888; margin-bottom: 5px; letter-spacing: 0.03em; }
+.subject-box {
+  background: #f7f7f5; border: 1px solid #e8e8e8; border-radius: 7px;
+  padding: 9px 12px; font-size: 13px; font-weight: 600;
+  color: #1a1a1a; margin-bottom: 7px; line-height: 1.5;
+  min-height: 38px;
+}
+.result-box {
+  background: #f7f7f5; border: 1px solid #e8e8e8; border-radius: 7px;
+  padding: 12px; font-size: 13px; line-height: 1.85;
+  color: #1a1a1a; min-height: 380px; overflow-y: auto;
+}
+.result-box strong { font-weight: 600; }
+.btn-row { display: flex; gap: 8px; margin-top: 8px; }
+.btn {
+  padding: 8px 14px; font-size: 13px; border-radius: 7px;
+  cursor: pointer; border: 1px solid #ddd;
+  background: #fff; color: #1a1a1a;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background 0.12s;
+}
+.btn:hover { background: #f5f5f3; }
+.btn-body {
+  background: #3B6D11; color: #fff; border-color: #3B6D11;
+  flex: 1; justify-content: center;
+}
+.btn-body:hover { background: #27500A; }
+.btn-subj { white-space: nowrap; }
+.ok { background: #d4edda !important; color: #155724 !important; border-color: #c3e6cb !important; }
+.req { color: #e53e3e; }
+.step-hint { font-size: 11.5px; color: #aaa; margin-top: 9px; line-height: 1.75; }
+.step-hint b { color: #555; font-weight: 600; }
+.err { font-size: 13px; color: #e53e3e; margin-top: 6px; display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo-dot"></div>
+    <h1>견적 메일 작성기</h1>
+    <span>급식연구소</span>
+  </div>
+
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-title">입력 정보</div>
+
+      <div class="field">
+        <label>담당자명 <span class="req">*</span></label>
+        <input type="text" id="contact" placeholder="홍길동">
+      </div>
+      <div class="field">
+        <label>업체명 <span class="req">*</span></label>
+        <input type="text" id="company" placeholder="(주)OO기업">
+      </div>
+      <div class="field">
+        <label>서비스 유형</label>
+        <select id="service">
+          <option value="이동급식">이동급식</option>
+          <option value="도시락">도시락</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>급식 일자</label>
+        <input type="date" id="date">
+      </div>
+      <div class="field">
+        <label>급식 장소</label>
+        <input type="text" id="location" placeholder="경기도 화성시 OO산단">
+      </div>
+      <div class="field">
+        <label>급식 인원</label>
+        <input type="number" id="headcount" placeholder="100" min="1">
+      </div>
+      <div class="field">
+        <label>공급 단가 (원, 부가세 별도)</label>
+        <input type="number" id="price" placeholder="9000" min="0">
+      </div>
+      <div class="field">
+        <span class="meal-label">급식 시간</span>
+        <div class="meal-row">
+          <input type="checkbox" id="chk-b" onchange="toggleMeal('b')">
+          <span>조식</span>
+          <input type="time" id="t-b" disabled>
+        </div>
+        <div class="meal-row">
+          <input type="checkbox" id="chk-l" checked onchange="toggleMeal('l')">
+          <span>중식</span>
+          <input type="time" id="t-l" value="12:00">
+        </div>
+        <div class="meal-row">
+          <input type="checkbox" id="chk-d" onchange="toggleMeal('d')">
+          <span>석식</span>
+          <input type="time" id="t-d" disabled>
+        </div>
+      </div>
+
+      <button class="btn-gen" onclick="generate()">
+        ✉ 메일 생성
+      </button>
+      <div class="err" id="err">⚠ 담당자명과 업체명은 필수 입력 항목입니다.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">생성된 메일</div>
+
+      <div class="row-label">제목</div>
+      <div class="subject-box" id="subject-box" style="color:#bbb;">메일 생성 후 표시됩니다</div>
+      <div class="btn-row" style="margin-bottom:14px;">
+        <button class="btn btn-subj" id="btn-subj" onclick="copySubject()">
+          📋 제목 복사
+        </button>
+      </div>
+
+      <div class="row-label">본문</div>
+      <div class="result-box" id="body-box" style="color:#bbb;">입력 후 [메일 생성] 버튼을 눌러주세요.</div>
+      <div class="btn-row">
+        <button class="btn btn-body" id="btn-body" onclick="copyBody()">
+          📋 본문 복사 (서식 포함)
+        </button>
+      </div>
+
+      <div class="step-hint">
+        ① 제목 복사 → 웍스 메일 제목란 붙여넣기<br>
+        ② 본문 복사 → 웍스 메일 본문란 <b>Ctrl+V</b> (서식+줄바꿈 자동 적용)<br>
+        ③ 첨부파일 추가 후 발송
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMeal(id) {
+  const chk = document.getElementById('chk-' + id);
+  const t = document.getElementById('t-' + id);
+  t.disabled = !chk.checked;
+}
+
+let htmlBody = '', subjectStr = '';
+
+function fmtDate(val) {
+  if (!val) return '';
+  const d = new Date(val + 'T00:00:00');
+  const days = ['일','월','화','수','목','금','토'];
+  return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + days[d.getDay()] + ')';
+}
+function fmtPrice(val) { return val ? Number(val).toLocaleString() : ''; }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function bld(t) { return '<strong>' + t + '</strong>'; }
+function p(t) { return '<p style="margin:0 0 2px;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#222;">' + t + '</p>'; }
+function br() { return '<p style="margin:0;font-size:5px;">&nbsp;</p>'; }
+
+function generate() {
+  const contact = esc(document.getElementById('contact').value.trim());
+  const company = esc(document.getElementById('company').value.trim());
+  const service = document.getElementById('service').value;
+  const date = document.getElementById('date').value;
+  const location = esc(document.getElementById('location').value.trim());
+  const headcount = document.getElementById('headcount').value.trim();
+  const price = document.getElementById('price').value.trim();
+  const chkB = document.getElementById('chk-b').checked;
+  const chkL = document.getElementById('chk-l').checked;
+  const chkD = document.getElementById('chk-d').checked;
+  const tB = document.getElementById('t-b').value;
+  const tL = document.getElementById('t-l').value;
+  const tD = document.getElementById('t-d').value;
+
+  const errEl = document.getElementById('err');
+  if (!contact || !company) { errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+
+  const opMethod = service === '이동급식' ? '이동급식(자율배식)' : '도시락 배달';
+  const dateStr = fmtDate(date);
+  let meals = [];
+  if (chkB && tB) meals.push('조식 ' + tB);
+  if (chkL && tL) meals.push('중식 ' + tL);
+  if (chkD && tD) meals.push('석식 ' + tD);
+  const mealStr = meals.join(' / ');
+
+  subjectStr = '[급식연구소] 급식 서비스 견적 안내 드립니다 — ' + document.getElementById('company').value.trim();
+
+  let h = '';
+  h += p('안녕하세요, ' + contact + ' 담당자님.');
+  h += p('급식연구소 대표 김종근입니다.');
+  h += p('먼저, 저희 회사에 문의 주셔서 감사드립니다.');
+  h += p('문의 주신 내용을 바탕으로 견적을 준비하였으며, 상세 견적서 1부와 샘플 식단표 1부를 첨부 드리오니 함께 확인 부탁드립니다.');
+  h += br();
+  h += p(bld('■ 급식 기본 정보'));
+  h += p('· 업체명 / 담당자 : ' + company + ' / ' + contact);
+  if (dateStr) h += p('· 급식 일자 : ' + bld(dateStr));
+  if (location) h += p('· 급식 장소 : ' + location);
+  if (headcount) h += p('· 급식 인원 : ' + bld(headcount + '명'));
+  if (mealStr) h += p('· 급식 시간 : ' + mealStr);
+  h += br();
+  h += p(bld('■ 운영 방식'));
+  h += p('· ' + opMethod + ' 방식으로 진행');
+  h += br();
+  if (price) {
+    h += p(bld('■ 공급 단가'));
+    h += p('· 1식당 ' + bld(fmtPrice(price) + '원') + ' (부가세 별도)');
+    h += br();
+  }
+  h += p(bld('■ 제공 서비스'));
+  if (service === '이동급식') {
+    h += p('· 식기류 일체 제공 (식판, 국그릇, 수저 등)');
+    h += p('· 이동급식 운영에 필요한 배식 장비 전체 제공');
+    h += p('· 지정 시간에 맞춘 현장 배송 및 세팅');
+    h += p('· 식사 종료 후 잔반 수거 및 위생 처리, 식기 회수');
+  } else {
+    h += p('· 개별 포장 도시락 제공');
+    h += p('· 지정 시간에 맞춘 현장 배송 및 전달');
+  }
+  h += br();
+  h += p(bld('■ 추가 안내'));
+  h += p('· ' + bld('생산물 배상 책임 보험 가입 완료'));
+  h += p('· 별도 조리시설이 없는 현장에서도 운영 가능');
+  h += p('· 카드 결제 및 전자세금계산서 발행 모두 가능');
+  h += br();
+  h += p('본 견적은 ' + bld('발송일로부터 30일간 유효') + '합니다.');
+  h += p('검토하신 후 궁금하신 점이 있으시면 언제든 문의 주시기 바랍니다.');
+  h += p('필요 시 시식(샘플 급식)도 안내해 드리겠습니다.');
+  h += br();
+  h += p('감사합니다.');
+
+  htmlBody = h;
+  document.getElementById('subject-box').textContent = subjectStr;
+  document.getElementById('subject-box').style.color = '#1a1a1a';
+  document.getElementById('body-box').innerHTML = h;
+  document.getElementById('body-box').style.color = '#1a1a1a';
+}
+
+function copySubject() {
+  if (!subjectStr) return;
+  navigator.clipboard.writeText(subjectStr).then(() => {
+    const btn = document.getElementById('btn-subj');
+    btn.classList.add('ok');
+    btn.textContent = '✓ 복사됨';
+    setTimeout(() => { btn.classList.remove('ok'); btn.textContent = '📋 제목 복사'; }, 2000);
+  });
+}
+
+function copyBody() {
+  if (!htmlBody) return;
+  const fullHtml = '<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;font-size:14px;color:#222;">' + htmlBody + '</body></html>';
+  const plain = document.getElementById('body-box').innerText;
+  try {
+    const item = new ClipboardItem({
+      'text/html': new Blob([fullHtml], { type: 'text/html' }),
+      'text/plain': new Blob([plain], { type: 'text/plain' })
+    });
+    navigator.clipboard.write([item]).then(() => showOk());
+  } catch(e) {
+    navigator.clipboard.writeText(plain).then(() => showOk());
+  }
+}
+function showOk() {
+  const btn = document.getElementById('btn-body');
+  btn.classList.add('ok');
+  btn.textContent = '✓ 복사됨 — 웍스 본문에 Ctrl+V';
+  setTimeout(() => { btn.classList.remove('ok'); btn.textContent = '📋 본문 복사 (서식 포함)'; }, 3000);
+}
+</script>
+</body>
+</html>
