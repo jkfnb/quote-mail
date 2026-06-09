@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>도쿄 준비물</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE9DB;--surface:#FBF8F1;--indigo:#1F3A5F;--indigo-deep:#14263F;
+    --indigo-soft:#41618E;--persimmon:#D9622B;--ink:#2C2A24;--muted:#938B79;
+    --line:#E4DDCD;--done:#8DA493;--ok:#6FAF8B;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:"Pretendard","Pretendard Variable",system-ui,sans-serif;line-height:1.5;padding:18px 14px 60px;min-height:100vh;}
+  .wrap{max-width:520px;margin:0 auto;}
+  .pass{position:relative;background:var(--indigo);color:#F3EEE2;border-radius:20px;padding:22px 22px 20px;overflow:hidden;box-shadow:0 14px 34px -16px rgba(20,38,63,.55);}
+  .pass-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}
+  .route{display:flex;align-items:center;gap:12px;}
+  .iata{font-size:13px;letter-spacing:3px;font-weight:700;opacity:.85;}
+  .plane{opacity:.75;}
+  .dest{font-family:"Gowun Batang",serif;font-weight:700;font-size:34px;line-height:1;margin:10px 0 2px;letter-spacing:-.5px;}
+  .dest small{font-size:15px;font-weight:400;opacity:.7;margin-left:6px;letter-spacing:0;}
+  .dday{background:var(--persimmon);color:#fff;border-radius:12px;padding:8px 12px;text-align:center;min-width:62px;box-shadow:0 6px 14px -6px rgba(217,98,43,.7);}
+  .dday b{display:block;font-size:22px;font-weight:800;line-height:1;font-family:"Gowun Batang",serif;}
+  .dday span{font-size:10px;letter-spacing:1px;opacity:.9;}
+  .pass-meta{display:flex;gap:22px;margin-top:14px;}
+  .meta-item .k{font-size:10px;letter-spacing:1.5px;opacity:.6;text-transform:uppercase;}
+  .meta-item .v{font-size:14px;font-weight:600;margin-top:2px;}
+  .perf{position:relative;margin:18px -22px 14px;border-top:2px dashed rgba(243,238,226,.35);}
+  .perf::before,.perf::after{content:"";position:absolute;top:-11px;width:22px;height:22px;background:var(--paper);border-radius:50%;}
+  .perf::before{left:-11px;}.perf::after{right:-11px;}
+  .progress-line{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;}
+  .progress-line b{font-family:"Gowun Batang",serif;font-size:18px;}
+  .progress-line .pct{color:#F8D9C6;font-weight:700;}
+  .track{height:8px;background:rgba(243,238,226,.22);border-radius:99px;margin-top:8px;overflow:hidden;}
+  .fill{height:100%;width:0;background:var(--persimmon);border-radius:99px;transition:width .45s ease;}
+  .sync{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:11.5px;opacity:.85;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(111,175,139,.25);}
+  .dot.local{background:#E4B760;}
+  .sec{margin-top:22px;}
+  .sec-head{display:flex;align-items:center;gap:8px;padding:0 4px 8px;}
+  .sec-no{font-family:"Gowun Batang",serif;font-weight:700;font-size:13px;color:var(--persimmon);min-width:22px;}
+  .sec-title{font-weight:700;font-size:16px;color:var(--indigo-deep);}
+  .sec-count{margin-left:auto;font-size:12px;color:var(--muted);}
+  .list{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;}
+  .item{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;cursor:pointer;border-top:1px solid var(--line);transition:background .15s;}
+  .item:first-child{border-top:none;}
+  .item:active{background:#F3EEE2;}
+  .box{flex:none;width:21px;height:21px;border-radius:7px;border:2px solid var(--indigo-soft);margin-top:1px;display:flex;align-items:center;justify-content:center;transition:background .18s,border-color .18s;}
+  .box svg{width:12px;height:12px;opacity:0;transform:scale(.4);transition:opacity .18s,transform .18s;stroke:#fff;}
+  .label{font-size:14.5px;color:var(--ink);transition:color .18s;}
+  .item.done .box{background:var(--done);border-color:var(--done);}
+  .item.done .box svg{opacity:1;transform:scale(1);}
+  .item.done .label{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(147,139,121,.6);}
+  .del{margin-left:auto;flex:none;border:none;background:none;color:var(--muted);font-size:18px;line-height:1;padding:0 2px;cursor:pointer;opacity:.5;}
+  .del:active{opacity:1;color:var(--persimmon);}
+  .add-row{display:flex;gap:8px;padding:11px 13px;border-top:1px dashed var(--line);}
+  .add-row input{flex:1;border:none;background:transparent;font:inherit;font-size:14px;color:var(--ink);outline:none;padding:4px 2px;}
+  .add-row input::placeholder{color:var(--muted);}
+  .add-btn{border:none;background:var(--indigo);color:#fff;border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:6px 13px;cursor:pointer;}
+  .add-btn:active{background:var(--indigo-deep);}
+  .footer{margin-top:26px;display:flex;justify-content:center;}
+  .reset{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;padding:9px 18px;border-radius:99px;cursor:pointer;}
+  .reset:active{background:#F3EEE2;}
+  .save-flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--indigo-deep);color:#fff;font-size:13px;font-weight:600;padding:9px 18px;border-radius:99px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 8px 22px -8px rgba(20,38,63,.6);}
+  .save-flash.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .save-flash.err{background:var(--persimmon);}
+  .loading{text-align:center;color:var(--muted);padding:40px 0;font-size:14px;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pass">
+    <div class="pass-top">
+      <div>
+        <div class="route"><span class="iata">ICN</span>
+          <svg class="plane" width="22" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h17l-3-4M19 12l-3 4"/></svg>
+          <span class="iata">HND</span></div>
+        <div class="dest">도쿄 <small>가족여행</small></div>
+      </div>
+      <div class="dday"><b id="ddayNum">D-2</b><span>출발까지</span></div>
+    </div>
+    <div class="pass-meta">
+      <div class="meta-item"><div class="k">일정</div><div class="v">6.11 – 6.14</div></div>
+      <div class="meta-item"><div class="k">인원</div><div class="v">어른 2 · 아이 2</div></div>
+      <div class="meta-item"><div class="k">숙소</div><div class="v">아사쿠사</div></div>
+    </div>
+    <div class="perf"></div>
+    <div class="progress-line"><span>준비 진행률</span><span><b id="doneCount">0</b> / <span id="totalCount">0</span> · <span class="pct" id="pct">0%</span></span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">연결 확인 중…</span></div>
+  </div>
+  <div id="sections"><div class="loading">불러오는 중…</div></div>
+  <div class="footer"><button class="reset" id="resetBtn">체크 전체 초기화</button></div>
+</div>
+<div class="save-flash" id="flash">저장됨</div>
+
+<script>
+/* ====== 공유 설정: 아래 따옴표 안에 Apps Script 웹앱 /exec 주소를 붙여넣으세요 ====== */
+const CONFIG = { API_URL: "" };
+/* 비워두면 → 이 기기에만 저장(미리보기). 주소를 넣으면 → 와이프와 실시간 공유.       */
+
+const STORAGE_KEY = "tokyo-checklist-v1";
+const DEPART = new Date("2026-06-11T00:00:00+09:00");
+const SHARED = !!CONFIG.API_URL;
+
+const DATA = [
+  { id:"doc", title:"서류 · 입국", items:["여권 4명 (잔여기간 6개월 이상)","Visit Japan Web 등록 (입국·세관 QR 4명분)","항공권 e티켓 캡처·저장","아사쿠사 숙소 바우처 저장","디즈니랜드 MyDisney 예약 캡처","해외여행자보험 가입"]},
+  { id:"pay", title:"결제 · 교통", items:["엔화 현금 환전","카카오페이 트래블로그 엔화 충전","어린이용 Suica 2장 준비","해외결제 신용카드 1장"]},
+  { id:"tech", title:"전자기기", items:["돼지코(플러그 어댑터) 2~3개","보조배터리 (기내 휴대)","eSIM·포켓와이파이 개통 확인","충전 케이블 · 멀티탭"]},
+  { id:"wear", title:"옷 · 날씨 (장마)", items:["접이식 우산 + 아이용 우비","아이 갈아입을 옷 넉넉히","얇은 긴팔 (실내 냉방 대비)","편한 운동화 · 여분 양말"]},
+  { id:"kids", title:"아이 상비약 · 소지품", items:["해열제 · 체온계 · 밴드 · 멀미약","평소 먹는 약","물티슈 · 휴대용 선풍기 · 간식","작은 백팩 (디즈니용)"]},
+  { id:"duty", title:"면세 · 기타", items:["라로슈포제 스킨케어 루틴","여행용 영양제"]},
+];
+
+let state = { checked:{}, custom:{} };
+let pending = 0;
+let hasLocal = typeof window !== "undefined" && window.storage && typeof window.storage.get === "function";
+
+function uid(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function checkSvg(){ return '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'; }
+
+/* ---------- 저장소: 공유(서버) 또는 로컬 ---------- */
+async function serverGet(){
+  const r = await fetch(CONFIG.API_URL, {method:"GET"});
+  return await r.json();
+}
+async function serverPost(body){
+  const r = await fetch(CONFIG.API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
+  return await r.json();
+}
+async function localGet(){
+  if(!hasLocal) return null;
+  try{ const res=await window.storage.get(STORAGE_KEY); if(res&&res.value) return JSON.parse(res.value); }catch(e){}
+  return null;
+}
+async function localSet(){ if(!hasLocal) return; try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+
+async function loadInitial(){
+  if(SHARED){
+    try{ state = await serverGet(); setSync(true); }
+    catch(e){ setSync(false,"연결 실패 — 다시 시도하세요"); }
+  } else {
+    const s = await localGet(); if(s) state=s;
+    setSync(null);
+  }
+}
+
+/* ---------- 액션 (낙관적 갱신 후 동기화) ---------- */
+async function applyLocally(body){
+  let s=state;
+  if(body.action==="toggle"){ if(s.checked[body.id]) delete s.checked[body.id]; else s.checked[body.id]=true; }
+  else if(body.action==="add"){ if(!s.custom[body.catId]) s.custom[body.catId]=[]; s.custom[body.catId].push({id:body.id,text:body.text}); }
+  else if(body.action==="remove"){ s.custom[body.catId]=(s.custom[body.catId]||[]).filter(c=>c.id!==body.id); delete s.checked[body.id]; }
+  else if(body.action==="reset"){ s.checked={}; }
+}
+async function act(body){
+  applyLocally(body); render();
+  if(SHARED){
+    pending++;
+    try{ state = await serverPost(body); render(); flash("동기화됨"); setSync(true); }
+    catch(e){ flash("동기화 실패",true); setSync(false,"연결 실패 — 새로고침 해보세요"); }
+    finally{ pending--; }
+  } else { await localSet(); flash("저장됨"); }
+}
+function toggle(id){ act({action:"toggle",id}); }
+function addCustom(catId,text){ act({action:"add",catId,id:uid(),text}); }
+function removeCustom(catId,id){ act({action:"remove",catId,id}); }
+
+/* ---------- 폴링: 상대방 변경 가져오기 ---------- */
+async function refresh(){
+  if(!SHARED || pending>0 || document.hidden) return;
+  try{ state = await serverGet(); render(); setSync(true); }catch(e){ setSync(false,"연결 실패"); }
+}
+
+/* ---------- 렌더 ---------- */
+function allItems(cat){
+  const base=cat.items.map((t,i)=>({id:cat.id+"_"+i,text:t,custom:false}));
+  const extra=(state.custom[cat.id]||[]).map(c=>({id:c.id,text:c.text,custom:true}));
+  return base.concat(extra);
+}
+function render(){
+  const root=document.getElementById("sections"); root.innerHTML="";
+  let total=0,done=0;
+  DATA.forEach((cat,ci)=>{
+    const items=allItems(cat);
+    const catDone=items.filter(it=>state.checked[it.id]).length;
+    total+=items.length; done+=catDone;
+    const sec=document.createElement("div"); sec.className="sec";
+    sec.innerHTML='<div class="sec-head"><span class="sec-no">'+String(ci+1).padStart(2,"0")+'</span><span class="sec-title">'+cat.title+'</span><span class="sec-count">'+catDone+'/'+items.length+'</span></div>';
+    const list=document.createElement("div"); list.className="list";
+    items.forEach(it=>{
+      const row=document.createElement("div");
+      row.className="item"+(state.checked[it.id]?" done":"");
+      row.innerHTML='<span class="box">'+checkSvg()+'</span><span class="label">'+escapeHtml(it.text)+'</span>'+(it.custom?'<button class="del" aria-label="삭제">×</button>':'');
+      row.addEventListener("click",e=>{ if(e.target.classList.contains("del")){e.stopPropagation();removeCustom(cat.id,it.id);return;} toggle(it.id); });
+      list.appendChild(row);
+    });
+    const add=document.createElement("div"); add.className="add-row";
+    add.innerHTML='<input type="text" placeholder="항목 추가…" maxlength="60"><button class="add-btn">추가</button>';
+    const input=add.querySelector("input"), btn=add.querySelector(".add-btn");
+    const doAdd=()=>{ const v=input.value.trim(); if(!v)return; addCustom(cat.id,v); input.value=""; };
+    btn.addEventListener("click",doAdd);
+    input.addEventListener("keydown",e=>{ if(e.key==="Enter") doAdd(); });
+    list.appendChild(add); sec.appendChild(list); root.appendChild(sec);
+  });
+  document.getElementById("doneCount").textContent=done;
+  document.getElementById("totalCount").textContent=total;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById("pct").textContent=pct+"%";
+  document.getElementById("fill").style.width=pct+"%";
+}
+
+function setSync(ok,msg){
+  const dot=document.getElementById("syncDot"), t=document.getElementById("syncText");
+  if(ok===null){ dot.className="dot local"; t.textContent="이 기기에만 저장 (공유하려면 설정 필요)"; }
+  else if(ok){ dot.className="dot on"; t.textContent="와이프와 공유 중 · 실시간 동기화"; }
+  else { dot.className="dot"; t.textContent=msg||"연결 안 됨"; }
+}
+let flashTimer=null;
+function flash(text,isErr){
+  const f=document.getElementById("flash"); f.textContent=text;
+  f.className="save-flash show"+(isErr?" err":"");
+  clearTimeout(flashTimer); flashTimer=setTimeout(()=>f.className="save-flash"+(isErr?" err":""),1100);
+}
+function setDday(){
+  const days=Math.ceil((DEPART-new Date())/86400000);
+  const el=document.getElementById("ddayNum");
+  el.textContent = days>0 ? "D-"+days : days===0 ? "D-DAY" : "여행중";
+}
+document.getElementById("resetBtn").addEventListener("click",()=>{ if(confirm("체크 표시를 모두 해제할까요? (추가한 항목은 유지됩니다)")) act({action:"reset"}); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
+
+(async function init(){
+  setDday();
+  await loadInitial();
+  render();
+  if(SHARED) setInterval(refresh, 6000);
+})();
+</script>
+</body>
+</html>
